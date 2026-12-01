@@ -22,6 +22,8 @@ env:
   PMTILES_VERSION: 1.30.2
   PMTILES_SHA256: 2cd3aa18868297fc88425038f794efdc0995e0275f4ca16fa496dd79e245a40c
   FRANCE_GEOJSON: https://raw.githubusercontent.com/gregoiredavid/france-geojson/master
+  # Régions des grands pays (Länder, régions, communautés autonomes) : Natural Earth 10m, version figée.
+  REGIONS_GEOJSON: https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_1_states_provinces.geojson
   PAYS_GEOJSON: https://raw.githubusercontent.com/Crosstalk-Solutions/project-nomad/v1.35.2/admin/resources/geodata/ne_50m_admin_0_countries.geojson
 
 jobs:
@@ -29,6 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
+      - uses: actions/checkout@v4
       - name: Installer pmtiles
         run: |
           T="go-pmtiles_${PMTILES_VERSION}_Linux_x86_64.tar.gz"
@@ -87,7 +90,13 @@ jobs:
           polynesie-francaise -154.80,-27.95,-134.30,-7.80
           nouvelle-caledonie 163.40,-22.95,168.30,-19.40
           EOF
-          ls -la zones && [ "$(ls zones | wc -l)" = 33 ]
+          # Grands pays voisins : trop gros pour un seul fichier (limite de 2 Go), découpés en groupes de régions
+          # (grands-pays.txt : « identifiant|filtre jq sur les propriétés Natural Earth »).
+          curl -fsSL "$REGIONS_GEOJSON" -o admin1.geojson
+          while IFS='|' read -r slug expr; do
+            jq -ce "{type:\"Feature\",properties:{},geometry:{type:\"MultiPolygon\",coordinates:([.features[]|select(.properties|($expr))|.geometry|if .type==\"Polygon\" then [.coordinates] else .coordinates end]|add)}}|select(.geometry.coordinates|length>0)" admin1.geojson > "zones/$slug.geojson"
+          done < grands-pays.txt
+          ls -la zones && [ "$(ls zones | wc -l)" = 52 ]
 
       - name: Découper et publier
         env:

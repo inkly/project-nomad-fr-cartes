@@ -1,0 +1,19 @@
+allemagne-nord|.iso_a2=="DE" and (.name|IN("Schleswig-Holstein","Hamburg","Niedersachsen","Bremen","Mecklenburg-Vorpommern"))
+allemagne-est|.iso_a2=="DE" and (.name|IN("Berlin","Brandenburg","Sachsen","Sachsen-Anhalt","Thüringen"))
+allemagne-rhenanie-du-nord-westphalie|.iso_a2=="DE" and .name=="Nordrhein-Westfalen"
+allemagne-centre|.iso_a2=="DE" and (.name|IN("Hessen","Rheinland-Pfalz","Saarland"))
+allemagne-bade-wurtemberg|.iso_a2=="DE" and .name=="Baden-Württemberg"
+allemagne-baviere|.iso_a2=="DE" and .name=="Bayern"
+italie-nord-ouest|.iso_a2=="IT" and (.region|IN("Valle d'Aosta","Piemonte","Liguria","Lombardia"))
+italie-nord-est|.iso_a2=="IT" and (.region|IN("Trentino-Alto Adige","Veneto","Friuli-Venezia Giulia","Emilia-Romagna"))
+italie-centre|.iso_a2=="IT" and (.region|IN("Toscana","Umbria","Marche","Lazio"))
+italie-sud-et-iles|.iso_a2=="IT" and (.region|IN("Abruzzo","Molise","Campania","Apulia","Basilicata","Calabria","Sicily","Sardegna"))
+angleterre-nord|.iso_a2=="GB" and (.region|IN("North East","North West","Yorkshire and the Humber"))
+angleterre-centre-et-est|.iso_a2=="GB" and (.region|IN("East Midlands","West Midlands","East"))
+angleterre-sud|.iso_a2=="GB" and (.region|IN("Greater London","South East","South West"))
+ecosse|.iso_a2=="GB" and .geonunit=="Scotland"
+pays-de-galles-et-irlande-du-nord|.iso_a2=="GB" and (.geonunit|IN("Wales","Northern Ireland"))
+espagne-nord|.iso_a2=="ES" and (.region|IN("Galicia","Asturias","Cantabria","País Vasco","Foral de Navarra","La Rioja","Aragón","Castilla y León"))
+espagne-est|.iso_a2=="ES" and (.region|IN("Cataluña","Valenciana","Islas Baleares","Murcia"))
+espagne-centre-et-sud|.iso_a2=="ES" and (.region|IN("Madrid","Castilla-La Mancha","Extremadura","Andalucía","Ceuta","Melilla"))
+canaries|.iso_a2=="ES" and .region=="Canary Is."
