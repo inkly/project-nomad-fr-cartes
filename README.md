@@ -10,9 +10,9 @@ Les fichiers `.pmtiles` sont attachés aux [releases](../../releases) de ce dép
 de carte (`cartes-AAAA-MM`). Ils sont dans un dépôt à part pour que ces releases ne soient pas
 prises pour des versions de l'application par sa mise à jour intégrée.
 
-Pour rafraîchir les cartes : onglet Actions → « Publier les cartes » → Run workflow, puis mettre
-à jour `overlay/collections/maps.json` dans project-nomad-fr avec la nouvelle date et les tailles
-de `tailles.json`.
+Les cartes sont redécoupées le 3 de chaque mois (tâche « Publier les cartes », qu'on peut aussi lancer à la main).
+project-nomad-fr regarde chaque nuit la dernière release : dès qu'elle est complète (`tailles.json` présent, toutes les
+cartes attendues dedans), son catalogue est régénéré et la version française republiée, sans intervention.
 
 L'Allemagne, l'Italie, le Royaume-Uni et l'Espagne dépassent la limite de 2 Go par fichier : ils sont découpés en
 19 groupes de régions (`grands-pays.txt`), que le catalogue de NOMAD propose ensemble, pays par pays.

@@ -2,8 +2,10 @@ name: Publier les cartes
 
 # Découpe les régions françaises et les petits pays voisins dans la carte mondiale Protomaps
 # (détail maximal, zoom 15) et les attache à une release « cartes-AAAA-MM » de ce dépôt.
-# À lancer à la main pour rafraîchir les cartes.
+# Tourne le 3 de chaque mois ; peut aussi être lancée à la main (tout, ou seulement certaines zones).
 on:
+  schedule:
+    - cron: '17 2 3 * *'
   workflow_dispatch:
     inputs:
       build:
