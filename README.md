@@ -19,6 +19,9 @@ L'Allemagne, l'Italie, le Royaume-Uni et l'Espagne dépassent la limite de 2 Go 
 
 Pour ne redécouper qu'une partie, la tâche accepte une liste de zones et la date de la carte source.
 
+Les anciennes releases sont supprimées automatiquement (tâche « Supprimer les anciennes cartes ») : ne restent que la plus récente
+et celle que cite encore le catalogue publié de project-nomad-fr.
+
 ## Sources et licence
 
 - Tuiles : découpes de la [carte Protomaps](https://docs.protomaps.com/basemaps/downloads), produites avec `pmtiles extract`.

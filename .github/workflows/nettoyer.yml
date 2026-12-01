@@ -1,0 +1,39 @@
+name: Supprimer les anciennes cartes
+
+# Supprime les releases « cartes-AAAA-MM » devenues inutiles. Sont toujours gardées :
+#   - la release la plus récente (même en cours de construction) ;
+#   - toute release encore citée par le catalogue publié de project-nomad-fr (branche dist).
+# Si le catalogue publié est illisible, rien n'est supprimé.
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Publier les cartes']
+    types: [completed]
+  schedule:
+    - cron: '23 5 * * 1'
+
+permissions:
+  contents: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  CATALOGUE: https://raw.githubusercontent.com/inkly/project-nomad-fr/refs/heads/dist/collections/maps.json
+
+jobs:
+  nettoyer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Supprimer les releases inutiles
+        run: |
+          curl -fsSL "$CATALOGUE" -o catalogue.json
+          # Releases citées par le catalogue publié : …/releases/download/<tag>/…
+          jq -r '[.collections[].resources[].url | capture("/releases/download/(?<tag>cartes-[0-9]{4}-[0-9]{2})/").tag] | unique[]' catalogue.json > citees.txt
+          [ -s citees.txt ] || { echo "Le catalogue publié ne cite aucune release de cartes : rien n'est supprimé."; exit 1; }
+          RECENTE=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName)
+          echo "Gardées : la plus récente ($RECENTE) et celles du catalogue publié ($(tr '\n' ' ' < citees.txt))" | tee -a "$GITHUB_STEP_SUMMARY"
+          gh release list -R "$GITHUB_REPOSITORY" --limit 100 --json tagName -q '.[].tagName' | grep -E '^cartes-[0-9]{4}-[0-9]{2}$' | while read -r tag; do
+            [ "$tag" = "$RECENTE" ] && continue
+            grep -qxF "$tag" citees.txt && continue
+            gh release delete "$tag" -R "$GITHUB_REPOSITORY" --cleanup-tag --yes
+            echo "- $tag supprimée" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
