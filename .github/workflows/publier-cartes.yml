@@ -1,0 +1,92 @@
+name: Publier les cartes
+
+# Découpe les régions françaises et les petits pays voisins dans la carte mondiale Protomaps
+# (détail maximal, zoom 15) et les attache à une release « cartes-AAAA-MM » de ce dépôt.
+# À lancer à la main pour rafraîchir les cartes.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  # Même version et même empreinte que le Dockerfile de Project NOMAD.
+  PMTILES_VERSION: 1.30.2
+  PMTILES_SHA256: 2cd3aa18868297fc88425038f794efdc0995e0275f4ca16fa496dd79e245a40c
+  FRANCE_GEOJSON: https://raw.githubusercontent.com/gregoiredavid/france-geojson/master
+  PAYS_GEOJSON: https://raw.githubusercontent.com/Crosstalk-Solutions/project-nomad/v1.35.2/admin/resources/geodata/ne_50m_admin_0_countries.geojson
+
+jobs:
+  cartes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Installer pmtiles
+        run: |
+          T="go-pmtiles_${PMTILES_VERSION}_Linux_x86_64.tar.gz"
+          curl -fsSL -o "$T" "https://github.com/protomaps/go-pmtiles/releases/download/v${PMTILES_VERSION}/$T"
+          echo "${PMTILES_SHA256}  $T" | sha256sum -c -
+          tar -xzf "$T" pmtiles && ./pmtiles version
+
+      - name: Préparer les contours
+        run: |
+          mkdir zones
+          curl -fsSL "$FRANCE_GEOJSON/regions-version-simplifiee.geojson" -o regions.geojson
+          while read -r code slug; do
+            jq -ce --arg c "$code" '.features[] | select(.properties.code == $c)' regions.geojson > "zones/$slug.geojson"
+          done <<'EOF'
+          11 ile-de-france
+          24 centre-val-de-loire
+          27 bourgogne-franche-comte
+          28 normandie
+          32 hauts-de-france
+          44 grand-est
+          52 pays-de-la-loire
+          53 bretagne
+          75 nouvelle-aquitaine
+          76 occitanie
+          84 auvergne-rhone-alpes
+          93 provence-alpes-cote-d-azur
+          94 corse
+          EOF
+          curl -fsSL "$PAYS_GEOJSON" -o pays.geojson
+          while read -r iso slug; do
+            jq -ce --arg c "$iso" '.features[] | select(.properties.ISO_A2_EH == $c)' pays.geojson > "zones/$slug.geojson"
+          done <<'EOF'
+          BE belgique
+          LU luxembourg
+          CH suisse
+          AT autriche
+          NL pays-bas
+          PT portugal
+          IE irlande
+          AD andorre
+          MC monaco
+          EOF
+          ls -la zones && [ "$(ls zones | wc -l)" = 22 ]
+
+      - name: Découper et publier
+        run: |
+          KEY=$(curl -fsSL https://build-metadata.protomaps.dev/builds.json | jq -r 'sort_by(.key) | last | .key')
+          SRC="https://build.protomaps.com/$KEY"
+          DATE="${KEY:0:4}-${KEY:4:2}"
+          TAG="cartes-$DATE"
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$TAG" -R "$GITHUB_REPOSITORY" \
+            --title "Cartes $DATE" \
+            --notes "Découpes de la carte Protomaps du ${KEY%.pmtiles} (schéma basemap v4, zoom 0 à 15). Données © les contributeurs d'OpenStreetMap, licence ODbL."
+          echo '{}' > tailles.json
+          echo "### Cartes publiées ($TAG, source $KEY)" >> "$GITHUB_STEP_SUMMARY"
+          for f in zones/*.geojson; do
+            id=$(basename "$f" .geojson)
+            out="${id}_${DATE}.pmtiles"
+            ./pmtiles extract "$SRC" "$out" --region="$f" --maxzoom=15 --download-threads=8 --overfetch=0.2 2>&1 | tr '\r' '\n' | tail -2
+            ./pmtiles verify "$out"
+            octets=$(stat -c %s "$out")
+            [ "$octets" -lt 2000000000 ] || { echo "$out dépasse 2 Go"; exit 1; }
+            gh release upload "$TAG" "$out" -R "$GITHUB_REPOSITORY" --clobber
+            jq --arg id "$id" --argjson o "$octets" '.[$id] = $o' tailles.json > t && mv t tailles.json
+            echo "- $out : $((octets / 1048576)) Mo" >> "$GITHUB_STEP_SUMMARY"
+            rm -f "$out"
+          done
+          gh release upload "$TAG" tailles.json -R "$GITHUB_REPOSITORY" --clobber
