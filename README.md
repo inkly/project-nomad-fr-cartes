@@ -1,7 +1,9 @@
 # Cartes pour Project NOMAD — édition française
 
 Cartes hors ligne prédécoupées pour [project-nomad-fr](https://github.com/inkly/project-nomad-fr) :
-les 13 régions de France métropolitaine et neuf pays voisins (Belgique, Luxembourg, Suisse,
+les 13 régions de France métropolitaine, onze territoires d'outre-mer (Guadeloupe, Martinique, Guyane,
+La Réunion, Mayotte, Saint-Pierre-et-Miquelon, Saint-Barthélemy, Saint-Martin, Wallis-et-Futuna,
+Polynésie française, Nouvelle-Calédonie) et neuf pays voisins (Belgique, Luxembourg, Suisse,
 Autriche, Pays-Bas, Portugal, Irlande, Andorre, Monaco), au détail maximal (zoom 15).
 
 Les fichiers `.pmtiles` sont attachés aux [releases](../../releases) de ce dépôt, une par mois
@@ -21,3 +23,4 @@ ils se téléchargent depuis le Gestionnaire de cartes de NOMAD (« Télécharge
   Données © les contributeurs d'OpenStreetMap, sous licence [ODbL](https://opendatacommons.org/licenses/odbl/).
 - Contours des régions : [gregoiredavid/france-geojson](https://github.com/gregoiredavid/france-geojson) (IGN Admin Express, Licence Ouverte).
 - Contours des pays : Natural Earth (domaine public).
+- Outre-mer : découpe par rectangle englobant, sans contour (les îlots et les côtes restent entiers).
