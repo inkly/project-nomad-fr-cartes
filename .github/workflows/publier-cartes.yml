@@ -110,6 +110,12 @@ jobs:
           SRC="https://build.protomaps.com/$KEY"
           DATE="${KEY:0:4}-${KEY:4:2}"
           TAG="cartes-$DATE"
+          # La tâche planifiée ne refait pas un mois déjà complet (découpé à la main avant le 3) : elle remplacerait,
+          # sous le même nom, des fichiers que des utilisateurs sont peut-être en train de télécharger.
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p tailles.json -O - 2>/dev/null | jq -e 'length >= 52' >/dev/null; then
+            echo "$TAG est déjà complète : rien à refaire ce mois-ci." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$TAG" -R "$GITHUB_REPOSITORY" \
             --title "Cartes $DATE" \
             --notes "Découpes de la carte Protomaps du ${KEY%.pmtiles} (schéma basemap v4, zoom 0 à 15). Données © les contributeurs d'OpenStreetMap, licence ODbL."
